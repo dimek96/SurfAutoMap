@@ -10,10 +10,12 @@ namespace SurfAutoMap;
 public class SurfAutoMapPlugin : BasePlugin
 {
     private const string WorkshopMapId = "3076153623";
+
     private bool _switchIssued;
+    private bool _timerScheduled;
 
     public override string ModuleName => "SurfAutoMap";
-    public override string ModuleVersion => "1.1.0";
+    public override string ModuleVersion => "1.2.0";
     public override string ModuleAuthor => "Surf server";
     public override string ModuleDescription =>
         "Loads the configured Surf Workshop map once after server startup.";
@@ -35,25 +37,34 @@ public class SurfAutoMapPlugin : BasePlugin
 
     private void OnMapStart(string mapName)
     {
-        if (_switchIssued)
+        if (_switchIssued || _timerScheduled)
             return;
 
+        _timerScheduled = true;
+
         Logger.LogInformation(
-            "[SurfAutoMap] Map {MapName} started. Workshop map will be requested in 20 seconds.",
+            "[SurfAutoMap] Map {MapName} started. Scheduling timer.",
             mapName);
 
-        AddTimer(20.0f, () =>
+        Server.NextFrame(() =>
         {
-            if (_switchIssued)
-                return;
-
-            _switchIssued = true;
-
             Logger.LogInformation(
-                "[SurfAutoMap] Requesting Workshop map {MapId}.",
-                WorkshopMapId);
+                "[SurfAutoMap] Creating 20-second timer.");
 
-            Server.ExecuteCommand($"host_workshop_map {WorkshopMapId}");
+            AddTimer(20.0f, () =>
+            {
+                if (_switchIssued)
+                    return;
+
+                _switchIssued = true;
+
+                Logger.LogInformation(
+                    "[SurfAutoMap] Requesting Workshop map {MapId}.",
+                    WorkshopMapId);
+
+                Server.ExecuteCommand(
+                    $"host_workshop_map {WorkshopMapId}");
+            });
         });
     }
 }
