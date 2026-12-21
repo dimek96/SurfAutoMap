@@ -1,52 +1,14 @@
 
-using CounterStrikeSharp.API.Core;
-using CounterStrikeSharp.API.Core.Attributes;
-using Microsoft.Extensions.Logging;
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>SurfAutoMap</AssemblyName>
+    <RootNamespace>SurfAutoMap</RootNamespace>
+  </PropertyGroup>
 
-namespace SurfAutoMap;
-
-[MinimumApiVersion(80)]
-public class SurfAutoMapPlugin : BasePlugin
-{
-    private int _tickCount;
-    private bool _testLogged;
-
-    public override string ModuleName => "SurfAutoMap";
-    public override string ModuleVersion => "1.3.0";
-    public override string ModuleAuthor => "Surf server";
-    public override string ModuleDescription =>
-        "Tests server tick callbacks.";
-
-    public override void Load(bool hotReload)
-    {
-        if (hotReload)
-            return;
-
-        RegisterListener<Listeners.OnMapStart>(mapName =>
-        {
-            Logger.LogInformation(
-                "[SurfAutoMap] Map started: {MapName}", mapName);
-        });
-
-        RegisterListener<Listeners.OnTick>(OnTick);
-
-        Logger.LogInformation(
-            "[SurfAutoMap] Loaded. Waiting for server ticks.");
-    }
-
-    private void OnTick()
-    {
-        if (_testLogged)
-            return;
-
-        _tickCount++;
-
-        if (_tickCount < 320)
-            return;
-
-        _testLogged = true;
-
-        Logger.LogInformation(
-            "[SurfAutoMap] SUCCESS: OnTick callback works!");
-    }
-}
+  <ItemGroup>
+    <PackageReference Include="CounterStrikeSharp.API" Version="1.*" />
+  </ItemGroup>
+</Project>
