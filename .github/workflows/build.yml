@@ -1,0 +1,28 @@
+
+name: Build SurfAutoMap
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build plugin
+        run: dotnet build SurfAutoMap.csproj --configuration Release
+
+      - name: Upload plugin DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: SurfAutoMap
+          path: bin/Release/net8.0/SurfAutoMap.dll
+          if-no-files-found: error
