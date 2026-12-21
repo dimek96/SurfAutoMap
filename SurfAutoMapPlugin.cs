@@ -1,3 +1,4 @@
+
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes;
@@ -12,23 +13,34 @@ public class SurfAutoMapPlugin : BasePlugin
     private bool _switchIssued;
 
     public override string ModuleName => "SurfAutoMap";
-    public override string ModuleVersion => "1.0.0";
+    public override string ModuleVersion => "1.1.0";
     public override string ModuleAuthor => "Surf server";
     public override string ModuleDescription =>
-        "Switches to the configured Workshop surf map once after server startup.";
+        "Loads the configured Surf Workshop map once after server startup.";
 
     public override void Load(bool hotReload)
     {
-        // A hot reload is not a server-process startup; do not trigger a map switch.
         if (hotReload)
         {
-            Logger.LogInformation("[SurfAutoMap] Hot reload: automatic map switch skipped.");
+            Logger.LogInformation(
+                "[SurfAutoMap] Hot reload detected; automatic map switch skipped.");
             return;
         }
 
+        RegisterListener<Listeners.OnMapStart>(OnMapStart);
+
         Logger.LogInformation(
-            "[SurfAutoMap] Startup detected. Workshop map {MapId} will be requested in 20 seconds.",
-            WorkshopMapId);
+            "[SurfAutoMap] Loaded. Waiting for map start.");
+    }
+
+    private void OnMapStart(string mapName)
+    {
+        if (_switchIssued)
+            return;
+
+        Logger.LogInformation(
+            "[SurfAutoMap] Map {MapName} started. Workshop map will be requested in 20 seconds.",
+            mapName);
 
         AddTimer(20.0f, () =>
         {
@@ -36,8 +48,9 @@ public class SurfAutoMapPlugin : BasePlugin
                 return;
 
             _switchIssued = true;
+
             Logger.LogInformation(
-                "[SurfAutoMap] Requesting Workshop map {MapId} (one-time request).",
+                "[SurfAutoMap] Requesting Workshop map {MapId}.",
                 WorkshopMapId);
 
             Server.ExecuteCommand($"host_workshop_map {WorkshopMapId}");
